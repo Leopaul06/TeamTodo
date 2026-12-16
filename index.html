@@ -17,13 +17,12 @@
 
   <main>
 
-    <!-- Menu de navigation -->
     <nav class="navigation">
       <a href="index.html">Accueil</a>
       <a href="apropos.html">À propos</a>
     </nav>
 
-    <!-- Formulaire pour ajouter une tâche -->
+    <!-- Ajouter une tâche -->
     <form id="formulaire">
 
       <input type="text" id="titre"
@@ -62,14 +61,14 @@
 
     </form>
 
-    <!-- B7 : Ajouter un membre -->
+    <!-- Ajouter un membre -->
     <h3>👥 Gérer les membres de l'équipe</h3>
 
     <form id="formulaire-membre">
       <input
         type="text"
         id="nouveau-membre"
-        placeholder="Nom du nouveau membre..."
+        placeholder="Ton nom..."
         required
       >
       <button type="submit">Ajouter un membre</button>
@@ -83,7 +82,7 @@
       </select>
     </div>
 
-    <!-- B5 : Barre de recherche -->
+    <!-- Barre de recherche -->
     <div class="recherche">
       <input
         type="text"
@@ -92,14 +91,14 @@
       >
     </div>
 
-    <!-- B6 : Barre de progression -->
+    <!-- Progression -->
     <div class="progression">
       <h3>📊 Progression du projet</h3>
       <progress id="avancement" max="100" value="0"></progress>
       <span id="pourcentage">0 % terminé</span>
     </div>
 
-    <!-- B9 : Export -->
+    <!-- Export -->
     <button type="button" id="exporter">
       📥 Télécharger les tâches
     </button>
@@ -120,8 +119,13 @@
       <section class="colonne" id="colonne-termine">
         <h2>🏁 Terminé <span id="compteur-termine">0</span></h2>
         <ul id="liste-termine"></ul>
+        
+      </section><section class="colonne" id="colonne-retard">
+        <h2>⏰ En retard <span id="compteur-retard">0</span></h2>
+        <ul id="liste-retard"></ul>
       </section>
 
+      
     </div>
 
   </main>
