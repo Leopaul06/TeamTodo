@@ -1,0 +1,302 @@
+/* Réglages généraux */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background-color: #ffffff;
+  margin: 0;
+  color: #000000;
+}
+
+header {
+  background-color: #ffffff;
+  color: rgb(0, 225, 255);
+  text-align: center;
+  padding: 20px;
+}
+
+header h1 {
+  margin: 0;
+}
+
+main {
+  margin: 20px auto;
+  padding: 0 15px;
+}
+
+/* Navigation */
+.navigation {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.navigation a {
+  color: rgb(0, 180, 210);
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.navigation a:hover {
+  text-decoration: underline;
+}
+
+/* Formulaires */
+form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+input, select, button {
+  padding: 10px;
+  font-size: 16px;
+  border: 1px solid rgb(0, 225, 255);
+  border-radius: 6px;
+}
+
+input {
+  flex: 1;
+}
+
+button {
+  background-color: rgb(0, 225, 255);
+  color: black;
+  border: none;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: rgb(200, 225, 255);
+}
+
+/* Filtrage et recherche */
+.filtrage {
+  margin-bottom: 15px;
+}
+
+.recherche {
+  margin-bottom: 20px;
+}
+
+.recherche input {
+  width: 100%;
+}
+
+/* Progression */
+.progression {
+  margin: 20px 0;
+}
+
+.progression progress {
+  width: 100%;
+  height: 22px;
+  accent-color: rgb(0, 225, 255);
+}
+
+#pourcentage {
+  display: block;
+  margin-top: 5px;
+  font-weight: bold;
+}
+
+/* Tableau en 3 colonnes */
+.tableau {
+  display: flex;
+  gap: 15px;
+}
+
+.colonne {
+  flex: 1;
+  background-color: #ffffff;
+  border-radius: 10px;
+  padding: 10px;
+  min-height: 250px;
+}
+
+.colonne h2 {
+  font-size: 18px;
+}
+
+.colonne h2 span {
+  background-color: rgb(0, 225, 255);
+  color: white;
+  border-radius: 20px;
+  padding: 2px 10px;
+  font-size: 14px;
+}
+
+/* Listes des tâches */
+ul {
+  list-style: none;
+  padding: 10px;
+  min-height: 150px;
+  border-radius: 8px;
+}
+
+.tache {
+  background-color: white;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  cursor: grab;
+}
+
+.tache:active {
+  cursor: grabbing;
+}
+
+.tache .membre {
+  font-size: 13px;
+  color: #000000;
+}
+
+.tache .actions {
+  margin-top: 8px;
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.tache .actions button {
+  padding: 4px 8px;
+  font-size: 13px;
+}
+
+.tache .supprimer {
+  background-color: #dc2626;
+}
+
+/* Couleurs des priorités */
+.Haute {
+  border-left: 5px solid red;
+}
+
+.Moyenne {
+  border-left: 5px solid orange;
+}
+
+.Basse {
+  border-left: 5px solid green;
+}
+
+/* Glisser-déposer */
+.en-glissement {
+  opacity: 0.4;
+  border: 2px dashed rgb(0, 225, 255);
+}
+
+/* Tâches terminées */
+.titre-termine {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+/* Dates */
+.date {
+  margin-top: 8px;
+  font-size: 14px;
+  color: #555;
+}
+
+/* Tâches en retard */
+.retard {
+  background-color: #fee2e2;
+  border-left: 5px solid #dc2626;
+}
+
+.retard .date {
+  color: #b91c1c;
+  font-weight: bold;
+}
+
+/* Footer */
+footer {
+  text-align: center;
+  color: rgb(0, 225, 255);
+  padding: 20px;
+}
+
+/* MODE SOMBRE */
+body.sombre {
+  background-color: #000000;
+  color: white;
+}
+
+body.sombre header,
+body.sombre footer,
+body.sombre .colonne {
+  background-color: #000000;
+  color: red;
+}
+
+body.sombre form {
+  background-color: #000000;
+}
+
+body.sombre .tache {
+  background-color: #222222;
+  color: white;
+}
+
+body.sombre .membre,
+body.sombre .priorite,
+body.sombre .date {
+  color: white;
+}
+
+body.sombre input,
+body.sombre select {
+  background-color: #222222;
+  color: white;
+  border: 1px solid red;
+}
+
+body.sombre button {
+  background-color: red;
+  color: black;
+}
+
+body.sombre button:hover {
+  background-color: darkred;
+}
+
+body.sombre .colonne h2 span {
+  background-color: red;
+  color: white;
+}
+
+body.sombre .titre-termine {
+  color: #aaa;
+}
+
+body.sombre .filtrage,
+body.sombre .navigation a {
+  color: white;
+}
+
+body.sombre .progression progress {
+  accent-color: red;
+}
+
+/* Tâches en retard en mode sombre */
+body.sombre .retard {
+  background-color: #572222;
+  border-left: 5px solid red;
+}
+
+body.sombre .retard .date {
+  color: #ffaaaa;
+}
+
+/* Sur téléphone */
+@media (max-width: 700px) {
+  .tableau,
+  form {
+    flex-direction: column;
+  }
+}
