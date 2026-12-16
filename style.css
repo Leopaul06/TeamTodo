@@ -39,10 +39,6 @@ main {
   text-decoration: none;
 }
 
-.navigation a:hover {
-  text-decoration: underline;
-}
-
 /* Formulaires */
 form {
   display: flex;
@@ -103,14 +99,15 @@ button:hover {
   font-weight: bold;
 }
 
-/* Tableau en 3 colonnes */
+/* Tableau en 4 colonnes */
 .tableau {
   display: flex;
   gap: 15px;
+  flex-wrap: wrap;
 }
 
 .colonne {
-  flex: 1;
+  flex: 1 1 220px;
   background-color: #ffffff;
   border-radius: 10px;
   padding: 10px;
@@ -283,7 +280,6 @@ body.sombre .progression progress {
   accent-color: red;
 }
 
-/* Tâches en retard en mode sombre */
 body.sombre .retard {
   background-color: #572222;
   border-left: 5px solid red;
