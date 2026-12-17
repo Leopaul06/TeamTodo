@@ -622,16 +622,37 @@ statuts.forEach(statut => {
 });
 
 // 23. Mode sombre
+// Mode sombre enregistré sur toutes les pages
 const boutonModeSombre = document.getElementById("mode-sombre");
 
-boutonModeSombre.addEventListener("click", function () {
-  document.body.classList.toggle("sombre");
+// Récupérer le choix enregistré
+if (localStorage.getItem("modeSombre") === "oui") {
+  document.body.classList.add("sombre");
+}
+
+function actualiserBoutonSombre() {
+  if (!boutonModeSombre) return;
 
   boutonModeSombre.textContent =
     document.body.classList.contains("sombre")
       ? "☀️ Mode clair"
       : "🌙 Mode sombre";
-});
+}
+
+actualiserBoutonSombre();
+
+if (boutonModeSombre) {
+  boutonModeSombre.addEventListener("click", function () {
+    document.body.classList.toggle("sombre");
+
+    localStorage.setItem(
+      "modeSombre",
+      document.body.classList.contains("sombre") ? "oui" : "non"
+    );
+
+    actualiserBoutonSombre();
+  });
+}
 
 // 24. Filtrer et rechercher
 filtre.addEventListener("change", afficher);

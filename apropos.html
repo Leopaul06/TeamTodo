@@ -19,7 +19,9 @@
 
     <nav class="navigation">
       <a href="index.html">Accueil</a>
+      <a href="stats.html">📊Statistiques</a>
       <a href="apropos.html">À propos</a>
+      
     </nav>
 
     <section>
@@ -73,6 +75,10 @@
   <footer>
     Réalisé par Léo-Paul pendant mon stage de 3ème
   </footer>
-
+<script>
+  if (localStorage.getItem("modeSombre") === "oui") {
+    document.body.classList.add("sombre");
+  }
+</script>
 </body>
 </html>
