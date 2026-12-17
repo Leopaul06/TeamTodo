@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Statistiques - TeamTodo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header>
+    <h1>📊 Statistiques TeamTodo</h1>
+    <p>Suivi du travail de chaque membre</p>
+  </header>
+
+  <main>
+    <nav class="navigation">
+      <a href="index.html">Accueil</a>
+      <a href="stats.html">Statistiques</a>
+      <a href="apropos.html">À propos</a>
+    </nav>
+
+    <h2>Vue générale du projet</h2>
+
+    <div class="resume-stats">
+      <div>
+        <h3 id="total-taches">0</h3>
+        <p>Total des tâches</p>
+      </div>
+      <div>
+        <h3 id="total-encours">0</h3>
+        <p>En cours</p>
+      </div>
+      <div>
+        <h3 id="total-terminees">0</h3>
+        <p>Terminées</p>
+      </div>
+      <div>
+        <h3 id="total-retard">0</h3>
+        <p>En retard</p>
+      </div>
+    </div>
+
+    <h2>Statistiques par membre</h2>
+
+    <table class="tableau-stats">
+      <thead>
+        <tr>
+          <th>Membre</th>
+          <th>À faire</th>
+          <th>En cours</th>
+          <th>En retard</th>
+          <th>Terminées</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody id="corps-statistiques"></tbody>
+    </table>
+
+    <p id="message-statistiques"></p>
+  </main>
+
+  <footer>
+    Réalisé par Léo-Paul pendant mon stage de 3ème
+  </footer>
+
+  <script>
+    function lireDonnees(cle) {
+      try {
+        const donnees = JSON.parse(localStorage.getItem(cle));
+        return Array.isArray(donnees) ? donnees : [];
+      } catch {
+        return [];
+      }
+    }
+
+    const taches = lireDonnees("taches");
+    const membres = lireDonnees("membres");
+    const corps = document.getElementById("corps-statistiques");
+
+    function creerCellule(ligne, texte, balise = "td") {
+      const cellule = document.createElement(balise);
+      cellule.textContent = texte;
+      ligne.appendChild(cellule);
+    }
+
+    function compterStatut(nom, statut) {
+      return taches.filter(t =>
+        (t.membre || "Sans membre") === nom &&
+        t.statut === statut
+      ).length;
+    }
+
+    const total = taches.length;
+    const aFaire = taches.filter(t => t.statut === "afaire").length;
+    const enCours = taches.filter(t => t.statut === "encours").length;
+    const enRetard = taches.filter(t => t.statut === "retard").length;
+    const terminees = taches.filter(t => t.statut === "termine").length;
+
+    document.getElementById("total-taches").textContent = total;
+    document.getElementById("total-encours").textContent = enCours;
+    document.getElementById("total-terminees").textContent = terminees;
+    document.getElementById("total-retard").textContent = enRetard;
+
+    const noms = [...membres];
+
+    if (taches.some(t => !t.membre || !membres.includes(t.membre))) {
+      noms.push("Sans membre");
+    }
+
+    noms.forEach(nom => {
+      const ligne = document.createElement("tr");
+
+      const nomAffiche = nom === "Sans membre" ? nom : nom;
+
+      const aFaireMembre = compterStatut(nom, "afaire");
+      const enCoursMembre = compterStatut(nom, "encours");
+      const retardMembre = compterStatut(nom, "retard");
+      const termineesMembre = compterStatut(nom, "termine");
+
+      const totalMembre =
+        aFaireMembre +
+        enCoursMembre +
+        retardMembre +
+        termineesMembre;
+
+      creerCellule(ligne, nomAffiche);
+      creerCellule(ligne, String(aFaireMembre));
+      creerCellule(ligne, String(enCoursMembre));
+      creerCellule(ligne, String(retardMembre));
+      creerCellule(ligne, String(termineesMembre));
+      creerCellule(ligne, String(totalMembre));
+
+      corps.appendChild(ligne);
+    });
+
+    if (noms.length === 0) {
+      document.getElementById("message-statistiques").textContent =
+        "Aucun membre n'a encore été ajouté.";
+    } else if (total === 0) {
+      document.getElementById("message-statistiques").textContent =
+        "Aucune tâche pour le moment. Ajoute des tâches depuis la page Accueil.";
+    }
+  </script>
+</body>
+</html>

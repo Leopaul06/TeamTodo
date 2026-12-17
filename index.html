@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="fr">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,24 +8,20 @@
 </head>
 
 <body>
-
   <header>
     <h1>📅 TeamTodo</h1>
     <p>Le tableau des tâches de l'équipe projet</p>
   </header>
 
   <main>
-
     <nav class="navigation">
       <a href="index.html">Accueil</a>
+      <a href="stats.html">📊 Statistiques</a>
       <a href="apropos.html">À propos</a>
     </nav>
 
-    <!-- Ajouter une tâche -->
     <form id="formulaire">
-
-      <input type="text" id="titre"
-        placeholder="Nouvelle tâche..." required>
+      <input type="text" id="titre" placeholder="Nouvelle tâche..." required>
 
       <label for="dateDepart">🚀 Date de départ :</label>
       <input type="date" id="dateDepart" required>
@@ -35,46 +30,30 @@
       <input type="date" id="echeance" required>
 
       <select id="membre" required>
-        <option value="" disabled selected hidden>
-          Sélectionner un membre
-        </option>
+        <option value="" disabled selected hidden>Sélectionner un membre</option>
       </select>
 
       <select id="priorite" required>
-        <option value="" disabled selected hidden>
-          Sélectionner une priorité
-        </option>
+        <option value="" disabled selected hidden>Sélectionner une priorité</option>
         <option value="Haute">Haute</option>
         <option value="Moyenne">Moyenne</option>
         <option value="Basse">Basse</option>
       </select>
 
       <button type="submit">Ajouter</button>
-
-      <button type="button" id="mode-sombre">
-        🌙 Mode sombre
-      </button>
-
-      <button type="button" onclick="supprimerTouteslestaches()">
-        🗑️ Supprimer toutes les tâches
-      </button>
-
+      <button type="button" id="mode-sombre">🌙 Mode sombre</button>
+      <button type="button" id="supprimer-toutes">🗑️ Supprimer toutes les tâches</button>
     </form>
 
-    <!-- Ajouter un membre -->
     <h3>👥 Gérer les membres de l'équipe</h3>
 
     <form id="formulaire-membre">
-      <input
-        type="text"
-        id="nouveau-membre"
-        placeholder="Ton nom..."
-        required
-      >
+      <input type="text" id="nouveau-membre" placeholder="Nom du membre..." required>
       <button type="submit">Ajouter un membre</button>
     </form>
 
-    <!-- Filtrer les tâches -->
+    <div id="liste-membres" class="liste-membres"></div>
+
     <div class="filtrage">
       <label for="filter">Filtrer les tâches par membre :</label>
       <select id="filter">
@@ -82,30 +61,19 @@
       </select>
     </div>
 
-    <!-- Barre de recherche -->
     <div class="recherche">
-      <input
-        type="text"
-        id="recherche"
-        placeholder="🔎 Rechercher une tâche..."
-      >
+      <input type="text" id="recherche" placeholder="🔎 Rechercher une tâche...">
     </div>
 
-    <!-- Progression -->
     <div class="progression">
       <h3>📊 Progression du projet</h3>
       <progress id="avancement" max="100" value="0"></progress>
       <span id="pourcentage">0 % terminé</span>
     </div>
 
-    <!-- Export -->
-    <button type="button" id="exporter">
-      📥 Télécharger les tâches
-    </button>
+    <button type="button" id="exporter">📥 Télécharger les tâches</button>
 
-    <!-- Tableau des tâches -->
     <div class="tableau">
-
       <section class="colonne" id="colonne-afaire">
         <h2>📋 À faire <span id="compteur-afaire">0</span></h2>
         <ul id="liste-afaire"></ul>
@@ -119,22 +87,58 @@
       <section class="colonne" id="colonne-termine">
         <h2>🏁 Terminé <span id="compteur-termine">0</span></h2>
         <ul id="liste-termine"></ul>
-        
-      </section><section class="colonne" id="colonne-retard">
+      </section>
+
+      <section class="colonne" id="colonne-retard">
         <h2>⏰ En retard <span id="compteur-retard">0</span></h2>
         <ul id="liste-retard"></ul>
       </section>
-
-      
     </div>
-
   </main>
+
+  <!-- Fenêtre de modification d'une tâche -->
+  <dialog id="dialog-modification">
+    <form id="formulaire-modification">
+      <h2>✏️ Modifier la tâche</h2>
+
+      <label for="edit-titre">Titre :</label>
+      <input type="text" id="edit-titre" required>
+
+      <label for="edit-membre">Membre :</label>
+      <select id="edit-membre" required></select>
+
+      <label for="edit-priorite">Priorité :</label>
+      <select id="edit-priorite" required>
+        <option value="Haute">Haute</option>
+        <option value="Moyenne">Moyenne</option>
+        <option value="Basse">Basse</option>
+      </select>
+
+      <label for="edit-dateDepart">Date de départ :</label>
+      <input type="date" id="edit-dateDepart" required>
+
+      <label for="edit-echeance">Date limite :</label>
+      <input type="date" id="edit-echeance" required>
+
+      <h3>☑️ Sous-tâches</h3>
+      <div id="liste-sous-taches-dialog"></div>
+
+      <div class="ajout-sous-tache">
+        <input type="text" id="nouvelle-sous-tache" placeholder="Nouvelle sous-tâche...">
+        <button type="button" id="ajouter-sous-tache">Ajouter</button>
+      </div>
+
+      <div class="boutons-dialog">
+        <button type="submit">Enregistrer</button>
+        <button type="button" id="fermer-dialog">Annuler</button>
+      </div>
+    </form>
+  </dialog>
 
   <footer>
     Réalisé par Léo-Paul pendant mon stage de 3ème
   </footer>
 
   <script src="script.js"></script>
-
 </body>
 </html>
