@@ -1,5 +1,15 @@
-// 1. Récupérer les tâches
-let taches = JSON.parse(localStorage.getItem("taches")) || [];
+// 1. Récupérer les données sauvegardées de manière sécurisée
+function chargerDonnees(cle, valeurParDefaut) {
+  try {
+    const donnees = JSON.parse(localStorage.getItem(cle));
+    return donnees ?? valeurParDefaut;
+  } catch {
+    return valeurParDefaut;
+  }
+}
+
+let taches = chargerDonnees("taches", []);
+if (!Array.isArray(taches)) taches = [];
 
 let tacheEnCoursDeplacement = null;
 
@@ -20,21 +30,32 @@ if (localStorage.getItem("membresInitialisesV2") !== "oui") {
 }
 
 // 4. Liste des membres personnalisés
-let membres = JSON.parse(localStorage.getItem("membres")) || [];
+let membres = chargerDonnees("membres", []);
+if (!Array.isArray(membres)) membres = [];
+
+membres = membres.filter(m => typeof m === "string");
 
 function afficherMembres() {
   const membreSelectionne = champMembre.value;
   const membreFiltre = filtre.value;
 
-  champMembre.innerHTML = `
-    <option value="" disabled selected hidden>
-      Sélectionner un membre
-    </option>
-  `;
+  // Création sécurisée des options
+  champMembre.replaceChildren();
 
-  filtre.innerHTML = `
-    <option value="">Tous les membres</option>
-  `;
+  const optionVide = document.createElement("option");
+  optionVide.value = "";
+  optionVide.textContent = "Sélectionner un membre";
+  optionVide.disabled = true;
+  optionVide.hidden = true;
+  optionVide.selected = true;
+  champMembre.appendChild(optionVide);
+
+  filtre.replaceChildren();
+
+  const optionTous = document.createElement("option");
+  optionTous.value = "";
+  optionTous.textContent = "Tous les membres";
+  filtre.appendChild(optionTous);
 
   membres.forEach(membre => {
     const option = document.createElement("option");
@@ -90,8 +111,6 @@ function actualiserStatutsAutomatiquement() {
   aujourdHui.setHours(0, 0, 0, 0);
 
   taches.forEach(tache => {
-
-    // Ne pas modifier les tâches déplacées manuellement
     if (tache.statutManuel) return;
 
     const dateDepart = tache.dateDepart;
@@ -118,9 +137,9 @@ function actualiserStatutsAutomatiquement() {
 function formaterDate(date) {
   if (!date) return "Non définie";
 
-  const morceaux = date.split("-");
+  const morceaux = String(date).split("-");
 
-  if (morceaux.length !== 3) return date;
+  if (morceaux.length !== 3) return String(date);
 
   return `${morceaux[2]}/${morceaux[1]}/${morceaux[0]}`;
 }
@@ -134,9 +153,13 @@ formulaire.addEventListener("submit", function (evenement) {
     return;
   }
 
+  const titre = champTitre.value.trim();
+
+  if (titre === "") return;
+
   const nouvelleTache = {
     id: Date.now(),
-    titre: champTitre.value.trim(),
+    titre: titre,
     membre: champMembre.value,
     priorite: champPriorite.value,
     dateDepart: champDateDepart.value,
@@ -151,9 +174,22 @@ formulaire.addEventListener("submit", function (evenement) {
   afficher();
 });
 
-// 9. Afficher les tâches
-function afficher() {
+// 9. Créer un élément avec du texte sécurisé
+function creerElement(balise, classe, texte) {
+  const element = document.createElement(balise);
 
+  if (classe) {
+    element.className = classe;
+  }
+
+  // textContent affiche le texte sans exécuter de code HTML ou JavaScript
+  element.textContent = texte;
+
+  return element;
+}
+
+// 10. Afficher les tâches
+function afficher() {
   actualiserStatutsAutomatiquement();
 
   const statuts = ["afaire", "encours", "termine", "retard"];
@@ -164,12 +200,17 @@ function afficher() {
 
   for (const statut of statuts) {
     const liste = document.getElementById("liste-" + statut);
-    liste.innerHTML = "";
+
+    if (!liste) continue;
+
+    liste.replaceChildren();
 
     const tachesDeLaColonne = taches.filter(t => {
+      const titre = String(t.titre || "");
+
       return t.statut === statut &&
         (filtre.value === "" || t.membre === filtre.value) &&
-        t.titre.toLowerCase().includes(texte);
+        titre.toLowerCase().includes(texte);
     });
 
     // Trier par priorité
@@ -187,9 +228,15 @@ function afficher() {
     for (const tache of tachesDeLaColonne) {
       const li = document.createElement("li");
 
-      li.setAttribute("draggable", "true");
-      li.dataset.id = tache.id;
-      li.className = "tache " + tache.priorite;
+      li.draggable = true;
+      li.dataset.id = String(tache.id);
+
+      // Classes de priorité autorisées uniquement
+      li.classList.add("tache");
+
+      if (["Haute", "Moyenne", "Normale", "Basse"].includes(tache.priorite)) {
+        li.classList.add(tache.priorite);
+      }
 
       if (statut === "retard") {
         li.classList.add("retard");
@@ -213,44 +260,97 @@ function afficher() {
       const dateEcheance = formaterDate(tache.echeance || tache.date);
       const dateDepartFormatee = formaterDate(tache.dateDepart);
 
-      li.innerHTML = `
-        <strong class="${statut === 'termine' ? 'titre-termine' : ''}">
-          ${tache.titre}
-        </strong>
+      // Titre : création sécurisée
+      const titre = creerElement(
+        "strong",
+        statut === "termine" ? "titre-termine" : "",
+        String(tache.titre || "")
+      );
+      li.appendChild(titre);
 
-        <div class="membre">👤 ${tache.membre}</div>
+      // Membre
+      li.appendChild(creerElement(
+        "div",
+        "membre",
+        "👤 " + String(tache.membre || "")
+      ));
 
-        <div class="priorite">
-          ❗ Priorité : ${tache.priorite}
-        </div>
+      // Priorité
+      li.appendChild(creerElement(
+        "div",
+        "priorite",
+        "❗ Priorité : " + String(tache.priorite || "")
+      ));
 
-        <div class="date">
-          🚀 Date de départ : ${dateDepartFormatee}
-        </div>
+      // Date de départ
+      li.appendChild(creerElement(
+        "div",
+        "date",
+        "🚀 Date de départ : " + dateDepartFormatee
+      ));
 
-        <div class="date">
-          📅 Date limite : ${dateEcheance}
-          ${statut === "retard" ? " ⏰ EN RETARD" : ""}
-        </div>
+      // Date limite
+      li.appendChild(creerElement(
+        "div",
+        "date",
+        "📅 Date limite : " + dateEcheance +
+        (statut === "retard" ? " ⏰ EN RETARD" : "")
+      ));
 
-        <div class="actions">
-          ${statut !== "termine"
-            ? `<button onclick="terminerTache(${tache.id})">🏁 Terminer</button>`
-            : ""}
+      // Boutons d'action
+      const actions = document.createElement("div");
+      actions.className = "actions";
 
-          <button class="supprimer"
-            onclick="supprimer(${tache.id})">🗑️</button>
+      if (statut !== "termine") {
+        const boutonTerminer = creerElement(
+          "button",
+          "",
+          "🏁 Terminer"
+        );
 
-          <button type="button"
-            onclick="modifierlenomdestaches(${tache.id})">✏️</button>
-        </div>
-      `;
+        boutonTerminer.type = "button";
+        boutonTerminer.addEventListener("click", function () {
+          terminerTache(tache.id);
+        });
 
+        actions.appendChild(boutonTerminer);
+      }
+
+      const boutonSupprimer = creerElement(
+        "button",
+        "supprimer",
+        "🗑️"
+      );
+
+      boutonSupprimer.type = "button";
+      boutonSupprimer.addEventListener("click", function () {
+        supprimer(tache.id);
+      });
+
+      actions.appendChild(boutonSupprimer);
+
+      const boutonModifier = creerElement(
+        "button",
+        "",
+        "✏️"
+      );
+
+      boutonModifier.type = "button";
+      boutonModifier.addEventListener("click", function () {
+        modifierlenomdestaches(tache.id);
+      });
+
+      actions.appendChild(boutonModifier);
+
+      li.appendChild(actions);
       liste.appendChild(li);
     }
 
-    document.getElementById("compteur-" + statut).textContent =
-      tachesDeLaColonne.length;
+    const compteur = document.getElementById("compteur-" + statut);
+
+    if (compteur) {
+      compteur.textContent = tachesDeLaColonne.length;
+    }
   }
 
   // Barre de progression
@@ -261,14 +361,19 @@ function afficher() {
     ? 0
     : Math.round((terminees / total) * 100);
 
-  document.getElementById("avancement").value = progression;
-  document.getElementById("pourcentage").textContent =
-    progression + " % terminé";
+  const avancement = document.getElementById("avancement");
+  const pourcentage = document.getElementById("pourcentage");
+
+  if (avancement) avancement.value = progression;
+
+  if (pourcentage) {
+    pourcentage.textContent = progression + " % terminé";
+  }
 
   localStorage.setItem("taches", JSON.stringify(taches));
 }
 
-// 10. Terminer une tâche
+// 11. Terminer une tâche
 function terminerTache(id) {
   const tache = taches.find(t => t.id === id);
   if (!tache) return;
@@ -279,7 +384,7 @@ function terminerTache(id) {
   afficher();
 }
 
-// 11. Supprimer une tâche
+// 12. Supprimer une tâche
 function supprimer(id) {
   if (confirm("Supprimer cette tâche ?")) {
     taches = taches.filter(t => t.id !== id);
@@ -287,7 +392,7 @@ function supprimer(id) {
   }
 }
 
-// 12. Supprimer toutes les tâches
+// 13. Supprimer toutes les tâches
 function supprimerTouteslestaches() {
   if (confirm("Supprimer toutes les tâches ?")) {
     taches = [];
@@ -295,14 +400,14 @@ function supprimerTouteslestaches() {
   }
 }
 
-// 13. Modifier le nom d'une tâche
+// 14. Modifier le nom d'une tâche
 function modifierlenomdestaches(id) {
   const tache = taches.find(t => t.id === id);
   if (!tache) return;
 
   const nouveauNom = prompt(
     "Entrez le nouveau nom de la tâche :",
-    tache.titre
+    String(tache.titre || "")
   );
 
   if (nouveauNom === null || nouveauNom.trim() === "") return;
@@ -311,11 +416,13 @@ function modifierlenomdestaches(id) {
   afficher();
 }
 
-// 14. Glisser-déposer entre les colonnes
+// 15. Glisser-déposer entre les colonnes
 const statuts = ["afaire", "encours", "termine", "retard"];
 
 statuts.forEach(statut => {
   const liste = document.getElementById("liste-" + statut);
+
+  if (!liste) return;
 
   liste.addEventListener("dragover", function (e) {
     e.preventDefault();
@@ -329,7 +436,7 @@ statuts.forEach(statut => {
       e.dataTransfer.getData("text/plain")
     ) || tacheEnCoursDeplacement;
 
-    const tache = taches.find(t => t.id === id);
+    const tache = taches.find(t => String(t.id) === String(id));
 
     if (!tache) return;
 
@@ -342,7 +449,7 @@ statuts.forEach(statut => {
   });
 });
 
-// 15. Mode sombre
+// 16. Mode sombre
 const boutonModeSombre = document.getElementById("mode-sombre");
 
 boutonModeSombre.addEventListener("click", function () {
@@ -355,13 +462,13 @@ boutonModeSombre.addEventListener("click", function () {
   }
 });
 
-// 16. Filtrer par membre
+// 17. Filtrer par membre
 filtre.addEventListener("change", afficher);
 
-// 17. Rechercher une tâche
+// 18. Rechercher une tâche
 recherche.addEventListener("input", afficher);
 
-// 18. Exporter les tâches
+// 19. Exporter les tâches
 document.getElementById("exporter").addEventListener("click", function () {
   const blob = new Blob(
     [JSON.stringify(taches, null, 2)],
@@ -378,5 +485,5 @@ document.getElementById("exporter").addEventListener("click", function () {
   URL.revokeObjectURL(url);
 });
 
-// 19. Affichage initial
+// 20. Affichage initial
 afficher();
